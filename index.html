@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f9fe0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<title>ملتزم | Moltazem</title>
+<style>
+:root{--bg:#eaf6fd;--card:#fff;--text:#12304a;--muted:#5f7d95;--primary:#3aa8e8;--accent:#ff8a1f;--ok:#22a06b;--bad:#d9534f;--line:#d3e7f5}
+[data-theme=dark]{--bg:#000;--card:#141414;--text:#f3f3f3;--muted:#9a9a9a;--primary:#ff8a1f;--accent:#ff8a1f;--ok:#3ccf8e;--bad:#ff6b6b;--line:#2a2a2a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);padding-bottom:84px}
+header{background:var(--primary);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+[data-theme=dark] header{background:#000;border-bottom:2px solid var(--accent)}
+header h1{font-size:19px;margin:0}
+.hbtn{background:rgba(255,255,255,.22);border:0;color:inherit;border-radius:10px;padding:7px 11px;font-size:14px;margin-inline-start:6px;cursor:pointer}
+main{padding:14px;max-width:640px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.stats{display:flex;gap:10px}
+.stat{flex:1;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--accent)}
+.stat span{font-size:12px;color:var(--muted)}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+.item{display:flex;gap:10px;align-items:center}
+.ico{font-size:26px}
+.item .t{flex:1}
+.item .t b{display:block}
+.item .t small{color:var(--muted)}
+.time{font-weight:700;color:var(--primary);min-width:54px;text-align:center}
+[data-theme=dark] .time{color:var(--accent)}
+.st-done{border-inline-start:5px solid var(--ok)}
+.st-skipped{border-inline-start:5px solid var(--bad);opacity:.8}
+.st-late{border-inline-start:5px solid var(--accent)}
+.btns{display:flex;gap:8px;margin-top:10px}
+button.b{flex:1;border:0;border-radius:12px;padding:11px;font-size:15px;font-weight:700;cursor:pointer}
+.b.ok{background:var(--ok);color:#fff}.b.no{background:var(--line);color:var(--text)}
+.b.main{background:var(--accent);color:#fff}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:var(--line);margin-inline-end:4px}
+nav{position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--line);display:flex;z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;padding:10px 4px;color:var(--muted);font-size:12px;cursor:pointer}
+nav button.on{color:var(--accent);font-weight:700}
+nav button span{display:block;font-size:22px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px}
+.days{display:flex;gap:4px;flex-wrap:wrap}
+.days label{margin:0;display:flex;align-items:center;gap:3px;background:var(--bg);padding:6px 9px;border-radius:10px;border:1px solid var(--line);color:var(--text)}
+.days input{width:auto}
+.row{display:flex;gap:8px}.row>div{flex:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+.modal.show{display:flex}
+.modal .card{width:100%;max-width:380px;margin:0;text-align:center}
+.del{background:none;border:0;color:var(--bad);font-size:20px;cursor:pointer}
+.week{display:flex;gap:4px;justify-content:space-between}
+.wd{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+.wd i{display:block;height:42px;border-radius:8px;background:var(--line);margin-bottom:4px;position:relative;overflow:hidden}
+.wd i u{position:absolute;bottom:0;inset-inline:0;background:var(--accent)}
+.hide{display:none}
+.note{font-size:13px;color:var(--muted);line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <div>
+    <button class="hbtn" id="langBtn"></button>
+    <button class="hbtn" id="themeBtn"></button>
+  </div>
+</header>
+<main id="view"></main>
+<nav id="nav"></nav>
+
+<div class="modal" id="confirmModal">
+  <div class="card">
+    <div class="ico" id="cmIcon" style="font-size:44px"></div>
+    <h3 id="cmTitle"></h3>
+    <p id="cmSub" class="note"></p>
+    <div class="btns">
+      <button class="b ok" id="cmYes"></button>
+      <button class="b no" id="cmLater"></button>
+    </div>
+    <div class="btns"><button class="b no" id="cmSkip"></button></div>
+  </div>
+</div>
+
+<script>
+/* ============ النصوص / i18n ============ */
+const I18N={
+ar:{app:"ملتزم",today:"النهارده",plan:"الجدول",stats:"الإحصائيات",settings:"الإعدادات",
+ done:"خلصت ✅",skip:"مش هقدر ❌",later:"افكّرني بعد شوية",
+ meal:"وجبة",exercise:"تمرين",name:"الاسم",time:"الوقت",sets:"عدد المجموعات (العدّات)",reps:"التكرارات",minutes:"المدة بالدقائق",
+ days:"الأيام",add:"إضافة",save:"حفظ",edit:"تعديل",newItem:"إضافة عنصر جديد",type:"النوع",
+ empty:"مفيش حاجة مجدولة النهارده. روح لتبويب الجدول وضيف وجباتك وتمارينك.",
+ starter:"تحميل جدول جاهز",starterDone:"تم تحميل الجدول",streak:"أيام متتالية",rate:"التزام النهارده",total:"مهام خلصتها",
+ late:"متأخر",pending:"لسه",doneS:"تمّ",skippedS:"اتأجّل/اتلغى",
+ confirmQ:"عملتها؟",confirmSub:"لازم تأكد عشان تتسجّل في التزامك",
+ notif:"تفعيل التنبيهات",notifOn:"التنبيهات شغّالة",notifOff:"التنبيهات مقفولة من إعدادات المتصفح",notifAsk:"اضغط لتفعيل التنبيهات",
+ repeat:"إعادة التنبيه كل (دقائق) لحد ما تأكد",repeatMax:"أقصى عدد إعادات",
+ testN:"جرّب تنبيه دلوقتي",reset:"مسح كل البيانات",resetQ:"متأكد؟ هيتمسح كل حاجة.",
+ weekly:"آخر 7 أيام",wdays:["أحد","اتنين","تلات","أربع","خميس","جمعة","سبت"],
+ setsx:"مجموعات",repsx:"تكرار",min:"د",
+ note:"ملحوظة: التنبيهات بتشتغل وهو مفتوح أو في الخلفية. لتنبيهات مضمونة والموبايل مقفول يفضّل نسخة APK.",
+ remindT:"حان وقت",tapConfirm:"افتح التطبيق وأكّد إنك عملتها",delQ:"تحذف العنصر ده؟"},
+en:{app:"Moltazem",today:"Today",plan:"Plan",stats:"Stats",settings:"Settings",
+ done:"Done ✅",skip:"Can't ❌",later:"Remind me later",
+ meal:"Meal",exercise:"Workout",name:"Name",time:"Time",sets:"Sets",reps:"Reps",minutes:"Duration (min)",
+ days:"Days",add:"Add",save:"Save",edit:"Edit",newItem:"Add new item",type:"Type",
+ empty:"Nothing scheduled today. Go to Plan and add your meals and workouts.",
+ starter:"Load starter plan",starterDone:"Starter plan loaded",streak:"Day streak",rate:"Today's adherence",total:"Tasks completed",
+ late:"Late",pending:"Pending",doneS:"Done",skippedS:"Skipped",
+ confirmQ:"Did you do it?",confirmSub:"Confirm so it counts toward your streak",
+ notif:"Enable notifications",notifOn:"Notifications are on",notifOff:"Notifications blocked in browser settings",notifAsk:"Tap to enable notifications",
+ repeat:"Re-remind every (min) until confirmed",repeatMax:"Max repeats",
+ testN:"Send a test notification",reset:"Erase all data",resetQ:"Sure? Everything will be erased.",
+ weekly:"Last 7 days",wdays:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
+ setsx:"sets",repsx:"reps",min:"min",
+ note:"Note: reminders work while the app is open or in the background. For guaranteed alerts with the phone locked, an APK build is preferred.",
+ remindT:"Time for",tapConfirm:"Open the app and confirm you did it",delQ:"Delete this item?"}
+};
+
+/* ============ منطق نقي (قابل للاختبار) ============ */
+const Core={
+  pad:n=>String(n).padStart(2,'0'),
+  dateKey(d){return d.getFullYear()+'-'+Core.pad(d.getMonth()+1)+'-'+Core.pad(d.getDate())},
+  toMin(t){const[a,b]=t.split(':').map(Number);return a*60+b},
+  itemsFor(items,date){const wd=date.getDay();return items.filter(i=>i.days.includes(wd)).sort((a,b)=>Core.toMin(a.time)-Core.toMin(b.time))},
+  statusOf(item,log,now){
+    const s=(log[Core.dateKey(now)]||{})[item.id];
+    if(s)return s;
+    return (now.getHours()*60+now.getMinutes())>Core.toMin(item.time)+ (item.minutes||0)+30?'late':'pending';
+  },
+  /* أي عناصر لازم نفكّر بيها دلوقتي؟ */
+  dueReminders(items,log,rem,now,cfg){
+    const out=[],key=Core.dateKey(now),nm=now.getHours()*60+now.getMinutes();
+    for(const it of Core.itemsFor(items,now)){
+      if((log[key]||{})[it.id])continue;
+      const start=Core.toMin(it.time);
+      if(nm<start)continue;
+      const r=(rem[key]||{})[it.id]||{count:0,last:null};
+      if(r.count===0){out.push({it,n:0});continue}
+      if(r.count<=cfg.repeatMax&&r.last!==null&&nm-r.last>=cfg.repeatMin)out.push({it,n:r.count});
+    }
+    return out;
+  },
+  dayRate(items,log,date){
+    const list=Core.itemsFor(items,date);if(!list.length)return null;
+    const l=log[Core.dateKey(date)]||{};
+    return list.filter(i=>l[i.id]==='done').length/list.length;
+  },
+  streak(items,log,now){
+    let s=0;const d=new Date(now);
+    const todayRate=Core.dayRate(items,log,d);
+    if(todayRate!==1)d.setDate(d.getDate()-1); // اليوم لسه مخلصش، منكسرش السلسلة
+    for(let i=0;i<400;i++){
+      const r=Core.dayRate(items,log,d);
+      if(r===null){d.setDate(d.getDate()-1);continue}
+      if(r===1){s++;d.setDate(d.getDate()-1)}else break;
+    }
+    return s;
+  }
+};
+if(typeof module!=='undefined')module.exports=Core;
+
+/* ============ الحالة ============ */
+const STORE='moltazem.v1';
+const def=()=>({items:[],log:{},rem:{},lang:'ar',theme:'auto',cfg:{repeatMin:10,repeatMax:3}});
+let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(STORE)||'{}'))}catch(e){S=def()}
+const save=()=>localStorage.setItem(STORE,JSON.stringify(S));
+const T=k=>I18N[S.lang][k];
+let tab='today',editing=null,pendingConfirm=null;
+
+const STARTER=[
+ {type:'meal',name:{ar:'فطار: فول بالزيت الحار وبيضة وخضار',en:'Breakfast: fava beans, egg, veggies'},time:'08:00'},
+ {type:'meal',name:{ar:'سناك: فاكهة وحفنة مكسرات',en:'Snack: fruit and nuts'},time:'11:00'},
+ {type:'meal',name:{ar:'غدا: فراخ مشوية وأرز وسلطة',en:'Lunch: grilled chicken, rice, salad'},time:'14:30'},
+ {type:'exercise',name:{ar:'تمرين: ضغط وسكوات',en:'Workout: push-ups and squats'},time:'18:00',sets:3,reps:12,minutes:30},
+ {type:'meal',name:{ar:'عشا: زبادي وجبنة قريش وخيار',en:'Dinner: yogurt, cottage cheese, cucumber'},time:'20:30'},
+ {type:'exercise',name:{ar:'مشي',en:'Walk'},time:'19:00',minutes:20}
+];
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+/* ============ واجهة ============ */
+const $=s=>document.querySelector(s);
+function applyTheme(){
+  const t=S.theme==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):S.theme;
+  document.documentElement.dataset.theme=t;
+  document.querySelector('meta[name=theme-color]').content=t==='dark'?'#000000':'#3aa8e8';
+  $('#themeBtn').textContent=t==='dark'?'☀️':'🌙';
+}
+function applyLang(){
+  document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
+  $('#langBtn').textContent=S.lang==='ar'?'EN':'عربي';$('#title').textContent='🥗 '+T('app');
+  const tabs=[['today','🏠'],['plan','📋'],['stats','📊'],['settings','⚙️']];
+  $('#nav').innerHTML=tabs.map(([k,i])=>`<button class="${tab===k?'on':''}" data-t="${k}"><span>${i}</span>${T(k)}</button>`).join('');
+}
+const itemName=i=>typeof i.name==='object'?(i.name[S.lang]||i.name.ar):i.name;
+const detail=i=>{const p=[];if(i.sets)p.push(i.sets+' '+T('setsx'));if(i.reps)p.push(i.reps+' '+T('repsx'));if(i.minutes)p.push(i.minutes+' '+T('min'));return p.join(' · ')};
+
+function render(){
+  applyLang();
+  const v=$('#view');
+  if(tab==='today')v.innerHTML=viewToday();
+  else if(tab==='plan')v.innerHTML=viewPlan();
+  else if(tab==='stats')v.innerHTML=viewStats();
+  else v.innerHTML=viewSettings();
+}
+function viewToday(){
+  const now=new Date(),list=Core.itemsFor(S.items,now),l=S.log[Core.dateKey(now)]||{};
+  const rate=Core.dayRate(S.items,S.log,now);
+  let h=`<div class="card"><div class="stats"><div class="stat"><b>🔥 ${Core.streak(S.items,S.log,now)}</b><span>${T('streak')}</span></div>
+  <div class="stat"><b>${rate===null?'–':Math.round(rate*100)+'%'}</b><span>${T('rate')}</span></div></div>
+  <div class="bar"><i style="width:${rate?rate*100:0}%"></i></div></div>`;
+  if(!list.length)return h+`<div class="card note">${T('empty')}</div>`;
+  for(const it of list){
+    const st=Core.statusOf(it,S.log,now);
+    h+=`<div class="card st-${st}"><div class="item"><div class="ico">${it.type==='meal'?'🥗':'🏋️'}</div>
+    <div class="t"><b>${esc(itemName(it))}</b><small>${detail(it)}</small></div><div class="time">${it.time}</div></div>`;
+    if(st==='done')h+=`<div class="note" style="margin-top:8px">✅ ${T('doneS')}</div>`;
+    else if(st==='skipped')h+=`<div class="note" style="margin-top:8px">❌ ${T('skippedS')}</div>`;
+    else h+=`<div class="btns"><button class="b ok" data-act="done" data-id="${it.id}">${T('done')}</button><button class="b no" data-act="skip" data-id="${it.id}">${T('skip')}</button></div>`;
+    h+=`</div>`;
+  }
+  return h;
+}
+function viewPlan(){
+  let h=`<div class="card"><b>${editing&&editing!=='new'?T('edit'):T('newItem')}</b>${form()}</div>`;
+  const sorted=[...S.items].sort((a,b)=>Core.toMin(a.time)-Core.toMin(b.time));
+  for(const it of sorted){
+    const dn=I18N[S.lang].wdays;
+    h+=`<div class="card"><div class="item"><div class="ico">${it.type==='meal'?'🥗':'🏋️'}</div>
+    <div class="t"><b>${esc(itemName(it))}</b><small>${it.time} · ${detail(it)}</small><div style="margin-top:4px">${it.days.map(d=>`<span class="tag">${dn[d]}</span>`).join('')}</div></div>
+    <button class="del" data-act="edit" data-id="${it.id}">✏️</button><button class="del" data-act="del" data-id="${it.id}">🗑️</button></div></div>`;
+  }
+  h+=`<button class="b main" style="width:100%" data-act="starter">${T('starter')}</button>`;
+  return h;
+}
+function form(){
+  const it=(editing&&editing!=='new'&&S.items.find(x=>x.id===editing))||{type:'meal',name:'',time:'08:00',days:[0,1,2,3,4,5,6],sets:'',reps:'',minutes:''};
+  const dn=I18N[S.lang].wdays;
+  return `<form id="f"><label>${T('type')}</label><select id="f_type"><option value="meal" ${it.type==='meal'?'selected':''}>🥗 ${T('meal')}</option><option value="exercise" ${it.type==='exercise'?'selected':''}>🏋️ ${T('exercise')}</option></select>
+  <label>${T('name')}</label><input id="f_name" required value="${esc(itemName(it)||'')}">
+  <div class="row"><div><label>${T('time')}</label><input id="f_time" type="time" required value="${it.time}"></div><div><label>${T('minutes')}</label><input id="f_min" type="number" min="0" value="${it.minutes||''}"></div></div>
+  <div class="row" id="exF"><div><label>${T('sets')}</label><input id="f_sets" type="number" min="0" value="${it.sets||''}"></div><div><label>${T('reps')}</label><input id="f_reps" type="number" min="0" value="${it.reps||''}"></div></div>
+  <label>${T('days')}</label><div class="days">${dn.map((d,i)=>`<label><input type="checkbox" class="f_day" value="${i}" ${it.days.includes(i)?'checked':''}>${d}</label>`).join('')}</div>
+  <div class="btns"><button class="b main" type="submit">${editing&&editing!=='new'?T('save'):T('add')}</button></div></form>`;
+}
+function viewStats(){
+  const now=new Date();let bars='',tot=0;
+  for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);const r=Core.dayRate(S.items,S.log,d);
+    bars+=`<div class="wd"><i><u style="height:${r?r*100:0}%"></u></i>${I18N[S.lang].wdays[d.getDay()]}</div>`}
+  for(const k in S.log)for(const id in S.log[k])if(S.log[k][id]==='done')tot++;
+  return `<div class="card"><b>${T('weekly')}</b><div class="week" style="margin-top:10px">${bars}</div></div>
+  <div class="card"><div class="stats"><div class="stat"><b>🔥 ${Core.streak(S.items,S.log,now)}</b><span>${T('streak')}</span></div><div class="stat"><b>${tot}</b><span>${T('total')}</span></div></div></div>`;
+}
+function viewSettings(){
+  const p=('Notification' in window)?Notification.permission:'unsupported';
+  const msg=p==='granted'?T('notifOn'):p==='denied'?T('notifOff'):T('notifAsk');
+  return `<div class="card"><b>🔔 ${T('notif')}</b><p class="note">${msg}</p>
+  ${p==='default'?`<button class="b main" style="width:100%" data-act="perm">${T('notif')}</button>`:''}
+  ${p==='granted'?`<button class="b no" style="width:100%" data-act="test">${T('testN')}</button>`:''}</div>
+  <div class="card"><label>${T('repeat')}</label><input type="number" id="s_rep" min="1" max="120" value="${S.cfg.repeatMin}">
+  <label>${T('repeatMax')}</label><input type="number" id="s_max" min="0" max="20" value="${S.cfg.repeatMax}"></div>
+  <div class="card note">${T('note')}</div>
+  <button class="b no" style="width:100%" data-act="reset">${T('reset')}</button>`;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+/* ============ أحداث ============ */
+document.addEventListener('click',async e=>{
+  const nb=e.target.closest('nav button');if(nb){tab=nb.dataset.t;editing=null;render();return}
+  const a=e.target.closest('[data-act]');if(!a)return;
+  const id=a.dataset.id,act=a.dataset.act;
+  if(act==='done'||act==='skip')mark(id,act==='done'?'done':'skipped');
+  else if(act==='edit'){editing=id;render();scrollTo(0,0)}
+  else if(act==='del'){if(confirm(T('delQ'))){S.items=S.items.filter(i=>i.id!==id);save();render()}}
+  else if(act==='starter'){STARTER.forEach(s=>S.items.push({id:uid(),days:[0,1,2,3,4,5,6],...s}));save();render()}
+  else if(act==='perm'){await Notification.requestPermission();render()}
+  else if(act==='test')notify({id:'test',type:'meal',name:'Test',time:'00:00'},0,true);
+  else if(act==='reset'){if(confirm(T('resetQ'))){S=def();save();applyTheme();render()}}
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='f')return;e.preventDefault();
+  const days=[...document.querySelectorAll('.f_day:checked')].map(x=>+x.value);
+  const o={type:$('#f_type').value,name:$('#f_name').value.trim(),time:$('#f_time').value,days:days.length?days:[0,1,2,3,4,5,6],
+    minutes:+$('#f_min').value||0,sets:+$('#f_sets').value||0,reps:+$('#f_reps').value||0};
+  if(editing&&editing!=='new'){Object.assign(S.items.find(i=>i.id===editing),o)}else S.items.push({id:uid(),...o});
+  editing=null;save();render();
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='s_rep'){S.cfg.repeatMin=Math.max(1,+e.target.value||10);save()}
+  if(e.target.id==='s_max'){S.cfg.repeatMax=Math.max(0,+e.target.value||0);save()}
+});
+$('#langBtn').onclick=()=>{S.lang=S.lang==='ar'?'en':'ar';save();render()};
+$('#themeBtn').onclick=()=>{const cur=document.documentElement.dataset.theme;S.theme=cur==='dark'?'light':'dark';save();applyTheme()};
+
+function mark(id,status){
+  const k=Core.dateKey(new Date());(S.log[k]=S.log[k]||{})[id]=status;save();closeConfirm();render();
+}
+/* نافذة التأكيد */
+function openConfirm(it){
+  pendingConfirm=it;$('#cmIcon').textContent=it.type==='meal'?'🥗':'🏋️';
+  $('#cmTitle').textContent=itemName(it)+' — '+T('confirmQ');$('#cmSub').textContent=T('confirmSub');
+  $('#cmYes').textContent=T('done');$('#cmSkip').textContent=T('skip');$('#cmLater').textContent=T('later');
+  $('#confirmModal').classList.add('show');
+}
+function closeConfirm(){$('#confirmModal').classList.remove('show');pendingConfirm=null}
+$('#cmYes').onclick=()=>pendingConfirm&&mark(pendingConfirm.id,'done');
+$('#cmSkip').onclick=()=>pendingConfirm&&mark(pendingConfirm.id,'skipped');
+$('#cmLater').onclick=closeConfirm;
+
+/* ============ التنبيهات ============ */
+async function notify(it,n,force){
+  const title=(n?'🔁 ':'⏰ ')+T('remindT')+': '+itemName(it);
+  const opts={body:T('tapConfirm'),tag:'it-'+it.id,renotify:true,icon:'icon.svg',badge:'icon.svg',data:{id:it.id},requireInteraction:true,vibrate:[200,100,200]};
+  try{
+    if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.ready;await reg.showNotification(title,opts);return}
+  }catch(e){}
+  try{new Notification(title,opts)}catch(e){}
+}
+function tick(){
+  const now=new Date(),key=Core.dateKey(now),nm=now.getHours()*60+now.getMinutes();
+  const due=Core.dueReminders(S.items,S.log,S.rem,now,S.cfg);
+  let changed=false;
+  for(const {it,n} of due){
+    const r=((S.rem[key]=S.rem[key]||{})[it.id]=S.rem[key][it.id]||{count:0,last:null});
+    r.count=n+1;r.last=nm;changed=true;
+    if(Notification.permission==='granted')notify(it,n);
+    if(document.visibilityState==='visible'&&!pendingConfirm)openConfirm(it);
+  }
+  for(const k of Object.keys(S.rem))if(k!==key)delete S.rem[k];
+  if(changed)save();
+  if(changed&&tab==='today'&&!editing)render();
+}
+function handleParam(){
+  const id=new URLSearchParams(location.search).get('confirm');
+  if(id){const it=S.items.find(i=>i.id===id);if(it&&!(S.log[Core.dateKey(new Date())]||{})[id])openConfirm(it);history.replaceState(null,'',location.pathname)}
+}
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.confirm){const it=S.items.find(i=>i.id===e.data.confirm);if(it)openConfirm(it)}});
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){tick();render()}});
+if(typeof document!=='undefined'&&!(typeof module!=='undefined')){applyTheme();render();handleParam();tick();setInterval(tick,20000)}
+</script>
+</body>
+</html>
